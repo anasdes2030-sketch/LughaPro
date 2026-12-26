@@ -1,0 +1,25 @@
+name: Build LughaPro APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Unzip and Build APK
+        run: |
+          for f in *.zip; do unzip -o "$f"; done
+          cd LughaPro
+          gradle assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LughaPro-Swahili-APK
+          path: LughaPro/app/build/outputs/apk/debug/app-debug.apk
